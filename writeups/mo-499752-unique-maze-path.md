@@ -1,9 +1,13 @@
 # Minimum Number of Blocks to Remove in an $n \times n$ Grid for a Unique Corner-to-Corner Path (MathOverflow #499752)
 
 **Problem:** [MathOverflow #499752](https://mathoverflow.net/questions/499752) (`mo-499752`)  
+**Zenodo Preprint:** [10.5281/zenodo.24662657](https://doi.org/10.5281/zenodo.24662657) *(concept DOI: [10.5281/zenodo.24662656](https://doi.org/10.5281/zenodo.24662656))*  
+**Interactive Grid Explorer:** [Launch on GitHub Pages](https://devallibus.github.io/math-proofs/visualizations/mo-499752-maze.html)  
 **Formal Lean 4 Proof:** [`lean/mo-499752.lean`](../lean/mo-499752.lean) (3,388 lines, 171.19 KiB)  
 **Upstream PR:** [lefttosolve2/open-math-agents#114424](https://github.com/lefttosolve2/open-math-agents/pull/114424) *(only proof PR; locally kernel-verified)*  
 **Author / Credit:** `@devallibus`
+
+[![Optimal Unique-Path Grid Constructions](../visualizations/mo-499752-figure.png)](https://devallibus.github.io/math-proofs/visualizations/mo-499752-maze.html)
 
 ---
 

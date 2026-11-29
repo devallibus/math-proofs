@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unique Corner-to-Corner Grid Path (MathOverflow #499752)</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #0d1117;
+  color: #e5e7eb;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.hdr {
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px;
+}
+.title { font-size: 17px; font-weight: 700; }
+.sub { font-size: 12px; color: #9ca3af; font-family: ui-monospace, monospace; }
+.hdr a { color: #60a5fa; text-decoration: none; }
+.hdr a:hover { text-decoration: underline; }
+.grid-layout {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 16px;
+  align-items: start;
+}
+@media (max-width: 700px) { .grid-layout { grid-template-columns: 1fr; } }
+.card {
+  background: #141923;
+  border: 1px solid #262e3d;
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+#board {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  display: block;
+  cursor: pointer;
+  border-radius: 6px;
+}
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.kpi {
+  background: #1b2230;
+  border: 1px solid #2a3345;
+  border-radius: 8px;
+  padding: 8px 10px;
+}
+.kpi-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: #9ca3af; }
+.kpi-val { font-size: 15px; font-weight: 700; font-family: ui-monospace, monospace; margin-top: 2px; }
+.status-box {
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 12px;
+  border: 1px solid #2a3345;
+  background: #10151e;
+}
+.ok { border-color: #10b981; background: rgba(16, 185, 129, 0.12); color: #a7f3d0; }
+.warn { border-color: #f59e0b; background: rgba(245, 158, 11, 0.12); color: #fde68a; }
+.bad { border-color: #ef4444; background: rgba(239, 68, 68, 0.12); color: #fecaca; }
+.ctrl-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 10px;
+}
+input[type=range] { flex: 1; accent-color: #3b82f6; }
+button {
+  background: #1f2937; color: #e5e7eb; border: 1px solid #374151;
+  border-radius: 6px; padding: 6px 11px; font-size: 12px; font-weight: 600; cursor: pointer;
+}
+button.primary { background: #2563eb; border-color: transparent; color: #fff; }
+label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: #cbd5e1; cursor: pointer; }
+.legend { display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #cbd5e1; margin-top: 10px; }
+.leg-row { display: flex; align-items: center; gap: 8px; }
+.sw { width: 14px; height: 14px; border-radius: 3px; border: 1px solid #475569; flex-shrink: 0; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="title">Unique Corner-to-Corner Grid Path — Interactive Lean 4 Witness (MathOverflow #499752)</div>
+    <div class="sub">@devallibus &middot; <a href="https://doi.org/10.5281/zenodo.24662657" target="_blank" rel="noopener">DOI 10.5281/zenodo.24662657</a> &middot; <a href="https://github.com/devallibus/math-proofs" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+
+  <div class="grid-layout">
+    <div class="card">
+      <canvas id="board" width="520" height="520"></canvas>
+      <div class="sub" style="margin-top:8px;">Click any interior cell to toggle a wall block and test whether the s &rarr; t path stays unique!</div>
+    </div>
+
+    <div class="card">
+      <div class="kpis">
+        <div class="kpi"><div class="kpi-lbl">Grid n &times; n</div><div class="kpi-val" id="kN">7 &times; 7</div></div>
+        <div class="kpi"><div class="kpi-lbl">Removed |S|</div><div class="kpi-val" id="kS">9</div></div>
+        <div class="kpi"><div class="kpi-lbl">Proven min f(n)</div><div class="kpi-val" id="kF">9</div></div>
+      </div>
+
+      <div id="statusBox" class="status-box ok">Checking paths...</div>
+
+      <div class="ctrl-row">
+        <span class="sub">n = <strong id="nLbl">7</strong></span>
+        <input id="nSlider" type="range" min="2" max="15" step="1" value="7">
+      </div>
+      <div class="ctrl-row">
+        <button id="btnOptimal" class="primary">Load Lean Optimal S<sub>n</sub></button>
+        <button id="btnClear">Clear Walls</button>
+      </div>
+      <div class="ctrl-row">
+        <label class="chk"><input type="checkbox" id="chkChi" checked> Show Z<sub>2</sub> winding parity &chi;<sub>p</sub></label>
+        <label class="chk"><input type="checkbox" id="chkLeaves" checked> Highlight deg-1 leaves</label>
+      </div>
+
+      <div class="legend">
+        <div class="leg-row"><span class="sw" style="background:#0f172a;border-color:#f87171;"></span> Removed wall cell (x in S)</div>
+        <div class="leg-row"><span class="sw" style="background:#065f46;border-color:#34d399;"></span> Unique simple path p (or Path #1)</div>
+        <div class="leg-row"><span class="sw" style="background:#7c2d12;border-color:#fb923c;"></span> Second simple path p' (when non-unique!)</div>
+        <div class="leg-row"><span class="sw" style="background:#78350f;border-color:#fbbf24;"></span> Degree-1 dead-end leaf (blocks for free!)</div>
+        <div class="leg-row"><span class="sw" style="background:#1e3a5f;border-color:#60a5fa;"></span> Dual Z<sub>2</sub> parity &chi;<sub>p</sub> = 0 (blue) / 1 (purple)</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let N = 7;
+let walls = new Set();
+
+function key(r, c) { return r + "," + c; }
+function fMin(n) { return n === 2 ? 1 : n === 3 ? 2 : n === 4 ? 4 : 2 * n - 5; }
+
+function loadOptimal(n) {
+  N = n;
+  walls = new Set();
+  if (n === 2) { walls.add(key(1, 0)); }
+  else if (n === 3) { walls.add(key(1, 0)); walls.add(key(1, 1)); }
+  else if (n === 4) { walls.add(key(1, 0)); walls.add(key(1, 1)); walls.add(key(1, 2)); walls.add(key(2, 2)); }
+  else {
+    for (let c = 0; c < n - 3; c++) walls.add(key(1, c));
+    walls.add(key(2, n - 3));
+    walls.add(key(1, n - 2));
+    for (let r = 3; r <= n - 2; r++) walls.add(key(r, n - 2));
+  }
+  render();
+}
+
+// Find up to 2 distinct simple s->t paths using BFS + edge-forbidding (exact for uniqueness!)
+function bfsPath(forbidEdge) {
+  const start = 0, goal = N * N - 1;
+  const prev = new Int32Array(N * N).fill(-1);
+  const q = [start];
+  prev[start] = start;
+  const dirs = [[0, 1], [1, 0], [0, -1], [-1, 0]];
+  let head = 0;
+  while (head < q.length) {
+    const u = q[head++];
+    if (u === goal) break;
+    const r = (u / N) | 0, c = u % N;
+    for (const [dr, dc] of dirs) {
+      const nr = r + dr, nc = c + dc;
+      if (nr < 0 || nr >= N || nc < 0 || nc >= N) continue;
+      if (walls.has(key(nr, nc))) continue;
+      const v = nr * N + nc;
+      if (forbidEdge && ((u === forbidEdge[0] && v === forbidEdge[1]) || (u === forbidEdge[1] && v === forbidEdge[0]))) continue;
+      if (prev[v] === -1) {
+        prev[v] = u;
+        q.push(v);
+      }
+    }
+  }
+  if (prev[goal] === -1) return null;
+  const path = [];
+  for (let cur = goal; cur !== start; cur = prev[cur]) path.push(cur);
+  path.push(start);
+  path.reverse();
+  return path;
+}
+
+function findTwoPaths() {
+  const p1 = bfsPath(null);
+  if (!p1) return { count: 0, p1: null, p2: null };
+  // A simple s-t path is unique iff EVERY edge of p1 is an s-t bridge AND no cycle attaches to p1.
+  // Check edge bridges first (exact for distinct simple paths if removing any edge still connects s->t)
+  for (let i = 0; i < p1.length - 1; i++) {
+    const alt = bfsPath([p1[i], p1[i + 1]]);
+    if (alt) return { count: 2, p1, p2: alt };
+  }
+  // Also check vertex detours (if any non-endpoint vertex of p1 can be bypassed)
+  for (let i = 1; i < p1.length - 1; i++) {
+    const v = p1[i];
+    const r = (v / N) | 0, c = v % N;
+    walls.add(key(r, c));
+    const alt = bfsPath(null);
+    walls.delete(key(r, c));
+    if (alt) return { count: 2, p1, p2: alt };
+  }
+  return { count: 1, p1, p2: null };
+}
+
+function computeChi(p1) {
+  // Dual grid corners (r, c) in {0..N} x {0..N}
+  const hEdges = new Set();
+  for (let i = 0; i < p1.length - 1; i++) {
+    const u = p1[i], v = p1[i + 1];
+    const r1 = (u / N) | 0, c1 = u % N;
+    const r2 = (v / N) | 0, c2 = v % N;
+    if (r1 === r2) {
+      // horizontal edge between (r1, min(c1,c2)) and (r1, min(c1,c2)+1)
+      hEdges.add(r1 + "," + Math.min(c1, c2));
+    }
+  }
+  const chi = Array.from({ length: N + 1 }, () => new Uint8Array(N + 1));
+  for (let r = 0; r <= N; r++) {
+    for (let c = 0; c <= N; c++) {
+      let val = (c === 0 && r > 0) ? 1 : 0;
+      if (c > 0 && c < N) {
+        for (let rr = 0; rr < r; rr++) {
+          if (hEdges.has(rr + "," + (c - 1))) val ^= 1;
+        }
+      }
+      chi[r][c] = val;
+    }
+  }
+  return chi;
+}
+
+const canvas = document.getElementById("board");
+const ctx = canvas.getContext("2d");
+
+function render() {
+  const res = findTwoPaths();
+  const fm = fMin(N);
+  document.getElementById("nLbl").textContent = N;
+  document.getElementById("nSlider").value = N;
+  document.getElementById("kN").textContent = `${N} × ${N}`;
+  document.getElementById("kS").textContent = walls.size;
+  document.getElementById("kF").textContent = fm;
+
+  const box = document.getElementById("statusBox");
+  if (res.count === 0) {
+    box.className = "status-box bad";
+    box.innerHTML = "<strong>Disconnected (0 paths).</strong> No path exists from <code>s</code> to <code>t</code>.";
+  } else if (res.count === 1) {
+    box.className = "status-box ok";
+    const exact = walls.size === fm ? " — <strong>achieves the Lean-proved minimum f(n)!</strong>" : ` (${walls.size - fm} above minimum f(n) = ${fm}).`;
+    box.innerHTML = `<strong>Unique simple path!</strong> Exactly 1 self-avoiding path from <code>s</code> to <code>t</code>${exact}`;
+  } else {
+    box.className = "status-box warn";
+    box.innerHTML = `<strong>Not unique (&ge; 2 simple paths)!</strong> Both emerald and orange self-avoiding paths reach <code>t</code>.`;
+  }
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const size = canvas.clientWidth || 500;
+  canvas.width = Math.round(size * dpr);
+  canvas.height = Math.round(size * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, size, size);
+
+  const pad = 18;
+  const gSize = size - 2 * pad;
+  const cell = gSize / N;
+
+  const p1Set = new Set(res.p1 || []);
+  const p2Set = new Set(res.p2 || []);
+  const showLeaves = document.getElementById("chkLeaves").checked;
+  const showChi = document.getElementById("chkChi").checked && res.count === 1;
+  const chi = showChi ? computeChi(res.p1) : null;
+
+  for (let r = 0; r < N; r++) {
+    for (let c = 0; c < N; c++) {
+      const x = pad + c * cell, y = pad + r * cell;
+      const id = r * N + c;
+      const isW = walls.has(key(r, c));
+      let deg = 0;
+      if (!isW) {
+        for (const [dr, dc] of [[0,1],[1,0],[0,-1],[-1,0]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= 0 && nr < N && nc >= 0 && nc < N && !walls.has(key(nr, nc))) deg++;
+        }
+      }
+      const isLeaf = showLeaves && !isW && deg === 1 && id !== 0 && id !== N * N - 1;
+
+      if (isW) ctx.fillStyle = "#0b0f17";
+      else if (isLeaf) ctx.fillStyle = "#451a03";
+      else if (p1Set.has(id) && p2Set.has(id)) ctx.fillStyle = "#064e3b";
+      else if (p1Set.has(id)) ctx.fillStyle = "#065f46";
+      else if (p2Set.has(id)) ctx.fillStyle = "#7c2d12";
+      else if (showChi && chi) ctx.fillStyle = chi[r][c] ? "#2e1065" : "#172554";
+      else ctx.fillStyle = "#1a2232";
+
+      ctx.fillRect(x, y, cell, cell);
+      ctx.strokeStyle = "#334155";
+      ctx.lineWidth = 1;
+      ctx.strokeRect(x, y, cell, cell);
+
+      if (isW) {
+        const m = cell * 0.25;
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = Math.max(1.5, cell * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(x + m, y + m); ctx.lineTo(x + cell - m, y + cell - m);
+        ctx.moveTo(x + cell - m, y + m); ctx.lineTo(x + m, y + cell - m);
+        ctx.stroke();
+      } else if (isLeaf) {
+        ctx.strokeStyle = "#f59e0b";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(x + 2, y + 2, cell - 4, cell - 4);
+      }
+    }
+  }
+
+  // Draw p2 then p1
+  function drawPoly(path, color, lw, offset) {
+    if (!path) return;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+    path.forEach((u, i) => {
+      const r = (u / N) | 0, c = u % N;
+      const px = pad + (c + 0.5) * cell + offset;
+      const py = pad + (r + 0.5) * cell + offset;
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.stroke();
+  }
+  if (res.p2) drawPoly(res.p2, "#fb923c", Math.max(2.5, cell * 0.12), 3);
+  if (res.p1) drawPoly(res.p1, "#34d399", Math.max(3, cell * 0.14), res.p2 ? -3 : 0);
+
+  // Draw Z2 dual corner dots if enabled
+  if (showChi && chi) {
+    for (let r = 0; r <= N; r++) {
+      for (let c = 0; c <= N; c++) {
+        ctx.fillStyle = chi[r][c] ? "#c084fc" : "#60a5fa";
+        ctx.beginPath();
+        ctx.arc(pad + c * cell, pad + r * cell, Math.max(2.2, cell * 0.08), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  // Start & end markers
+  for (const [r, c, lbl, col] of [[0, 0, "s", "#3b82f6"], [N - 1, N - 1, "t", "#ef4444"]]) {
+    const mx = pad + (c + 0.5) * cell, my = pad + (r + 0.5) * cell;
+    const rad = Math.min(cell * 0.34, 15);
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(mx, my, rad, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.font = `bold ${Math.max(10, Math.round(rad * 1.15))}px ui-monospace, monospace`;
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(lbl, mx, my + 0.5);
+  }
+}
+
+canvas.addEventListener("click", e => {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left - 18;
+  const y = e.clientY - rect.top - 18;
+  const cell = (rect.width - 36) / N;
+  const c = Math.floor(x / cell), r = Math.floor(y / cell);
+  if (r < 0 || r >= N || c < 0 || c >= N) return;
+  if ((r === 0 && c === 0) || (r === N - 1 && c === N - 1)) return;
+  const k = key(r, c);
+  if (walls.has(k)) walls.delete(k); else walls.add(k);
+  render();
+});
+document.getElementById("nSlider").addEventListener("input", e => loadOptimal(Number(e.target.value)));
+document.getElementById("btnOptimal").addEventListener("click", () => loadOptimal(N));
+document.getElementById("btnClear").addEventListener("click", () => { walls.clear(); render(); });
+document.getElementById("chkChi").addEventListener("change", render);
+document.getElementById("chkLeaves").addEventListener("change", render);
+window.addEventListener("resize", render);
+
+loadOptimal(7);
+</script>
+</body>
+</html>
