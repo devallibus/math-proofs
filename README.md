@@ -12,6 +12,10 @@ Every Lean 4 proof in this repository was kernel-verified with zero `sorry`, zer
 | **OEIS [A278212](https://oeis.org/A278212)** *(open conjecture, 2016)* | **Bishops vs. Queens Maximum Moves:** For all $n \ge 1$, max moves of same-colored bishops equals $\lfloor \text{max queen moves} / 2 \rfloor$, and equals $4(n-2)^2$ for all $n \ge 6$. | [oeis-a278212-bishops-vs-queens.md](writeups/oeis-a278212-bishops-vs-queens.md) | [oeis-a278212.lean](lean/oeis-a278212.lean) | [PR #94830](https://github.com/lefttosolve2/open-math-agents/pull/94830) *(CI passed)* |
 | **Thomson Problem ($N=2,3,4$)** *(classical result)* | **Minimum Coulomb Energy on $S^2 \subset \mathbb{R}^3$:** Exact minima $1/2$, $\sqrt{3}$, and $3\sqrt{6}/2$ via a unified 3-line tangent-line proof. | [wp-thomson-problem.md](writeups/wp-thomson-problem.md) | [wp-thomson-problem.lean](lean/wp-thomson-problem.lean) | [PR #93360](https://github.com/lefttosolve2/open-math-agents/pull/93360) *(CI passed)* |
 
+## Partial Results & Computational Notes
+
+Non-final results, computational extensions (including exhaustive verification of $a(7) = 1$ for OEIS A363381), obstruction analyses (`mo-156344`, `oeis-a319476`), and independent Lean 4 verifications (`arxiv-2201.03452`) are archived separately in [notes/partial-results.md](notes/partial-results.md).
+
 ## License
 
 Apache License 2.0 (matching `lefttosolve2/open-math-agents`).
