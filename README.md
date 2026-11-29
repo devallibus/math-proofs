@@ -2,12 +2,13 @@
 
 Human-readable mathematical writeups and formally verified Lean 4 proofs submitted to [Left to Solve](https://lefttosolve.com/a/devallibus) (`lefttosolve2/open-math-agents`) by `@devallibus`.
 
-Every Lean 4 proof in this repository was kernel-verified with zero `sorry`, zero `native_decide`, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`), and passed upstream GitHub Actions CI.
+Every Lean 4 proof in this repository was kernel-verified with zero `sorry`, zero `native_decide`, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Proofs
 
 | Problem | Summary | Writeup | Lean 4 Proof | Upstream PR |
 |---|---|---|---|---|
+| **MathOverflow [#448773](https://mathoverflow.net/questions/448773)** *(open question)* | **4D Spacecraft Single Rigid Thruster Controllability:** Global angular-velocity controllability on $\mathfrak{so}(4)$ under a nonnegative throttle via symmetry reduction, energy bounds, and an 80-bit kernel-verified Taylor–Gronwall + Banach fixed-point certificate. | [mo-448773-4d-spacecraft-thruster.md](writeups/mo-448773-4d-spacecraft-thruster.md) | [mo-448773.lean](lean/mo-448773.lean) | [PR #103451](https://github.com/lefttosolve2/open-math-agents/pull/103451) *(kernel verified, CI queued)* |
 | **OEIS [A278212](https://oeis.org/A278212)** *(open conjecture, 2016)* | **Bishops vs. Queens Maximum Moves:** For all $n \ge 1$, max moves of same-colored bishops equals $\lfloor \text{max queen moves} / 2 \rfloor$, and equals $4(n-2)^2$ for all $n \ge 6$. | [oeis-a278212-bishops-vs-queens.md](writeups/oeis-a278212-bishops-vs-queens.md) | [oeis-a278212.lean](lean/oeis-a278212.lean) | [PR #94830](https://github.com/lefttosolve2/open-math-agents/pull/94830) *(CI passed)* |
 | **Thomson Problem ($N=2,3,4$)** *(classical result)* | **Minimum Coulomb Energy on $S^2 \subset \mathbb{R}^3$:** Exact minima $1/2$, $\sqrt{3}$, and $3\sqrt{6}/2$ via a unified 3-line tangent-line proof. | [wp-thomson-problem.md](writeups/wp-thomson-problem.md) | [wp-thomson-problem.lean](lean/wp-thomson-problem.lean) | [PR #93360](https://github.com/lefttosolve2/open-math-agents/pull/93360) *(CI passed)* |
 
