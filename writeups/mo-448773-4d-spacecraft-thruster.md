@@ -11,7 +11,7 @@
 
 Consider a four-dimensional rigid body with positive-definite symmetric mass/inertia tensor $M \in \mathbb{R}^{4 \times 4}$ and skew-symmetric body-frame angular velocity $\Omega(t) \in \mathfrak{so}(4)$ ($\Omega^\top = -\Omega$). Define the angular momentum matrix
 
-$$L(t) = \operatorname{momentum}(M, \Omega(t)) = M \Omega(t) + \Omega(t) M \in \mathfrak{so}(4).$$
+$$L(t) = \mathrm{momentum}(M, \Omega(t)) = M \Omega(t) + \Omega(t) M \in \mathfrak{so}(4).$$
 
 A **single fixed rigid thruster** applies force vector $f \in \mathbb{R}^4$ at lever arm $r \in \mathbb{R}^4$, generating the rank-$2$ skew-symmetric torque matrix
 
@@ -44,7 +44,7 @@ The Lean 4 proof is completely self-contained (zero `sorry`, zero `native_decide
 
 We choose the strictly positive-definite diagonal inertia matrix and thruster vectors
 
-$$M_0 = \operatorname{diag}\!\left(1,\; \frac{1}{2},\; \frac{1}{5},\; \frac{1}{20}\right), \qquad f_0 = \left(1,\; \frac{1}{4},\; -\frac{1}{20},\; 0\right), \qquad r_0 = \left(0,\; -\frac{1}{5},\; \frac{2}{5},\; 1\right).$$
+$$M_0 = \mathrm{diag}\!\left(1,\; \frac{1}{2},\; \frac{1}{5},\; \frac{1}{20}\right), \qquad f_0 = \left(1,\; \frac{1}{4},\; -\frac{1}{20},\; 0\right), \qquad r_0 = \left(0,\; -\frac{1}{5},\; \frac{2}{5},\; 1\right).$$
 
 Identifying any skew-symmetric matrix $L \in \mathfrak{so}(4)$ with its 6 upper-triangular coordinates $x = (L_{01}, L_{02}, L_{03}, L_{12}, L_{13}, L_{23}) \in \mathbb{R}^6$, the map $\Omega \mapsto L = M_0 \Omega + \Omega M_0$ is diagonal in coordinates:
 
@@ -113,7 +113,7 @@ To cover a full 6-dimensional neighborhood $[-\varepsilon, \varepsilon]^6$ of th
 1. **A 100-bin nominal return trajectory** on $[0, 50]$ (subdivided into $400$ integration steps of size $h = 1/8$) starting at $x(0) = 0$ with nonnegative bin throttles $u^* \in \mathbb{R}_{\ge 0}^{100}$ that loops back almost exactly to the origin:
    $$\|x_{\mathrm{num}}(50)\|_\infty \approx 9.3 \times 10^{-23}.$$
 2. **Six strictly positive free control bins** $S = \{41, 45, 59, 63, 72, 95\}$. Perturbing the controls by $\delta \in \mathbb{R}^6$ on these six bins defines the endpoint map
-   $$\Phi(\delta) := \operatorname{trajL}\!\bigl(u^* + E\delta\bigr)(50) \in \mathbb{R}^6,$$
+   $$\Phi(\delta) := \mathrm{trajL}\!\bigl(u^* + E\delta\bigr)(50) \in \mathbb{R}^6,$$
    and as long as $\|\delta\|_\infty \le \rho$, every bin throttle $u^*_k + (E\delta)_k$ remains **strictly nonnegative** (`checkControlsNonneg`).
 3. **Rigorous $C^0$ and $C^1$ Interval/Gronwall Enclosure (in Pure 80-bit Integer Arithmetic):**
    - Over the 400 steps ($h = 1/8$), we track both the nominal trajectory enclosure ($C^0$ defect bound $Z_n$) and the Fréchet derivative / Lipschitz sensitivity matrix $W_n \in \mathbb{R}^{6 \times 6}$ ($C^1$ error bound $L_{z,n}$) of $\Phi(\delta)$ around $\delta = 0$, using sparse linearized Euler Jacobians and backwards-propagated preconditioners to avoid the wrapping effect.
@@ -126,7 +126,7 @@ To cover a full 6-dimensional neighborhood $[-\varepsilon, \varepsilon]^6$ of th
    Let $A \approx D\Phi(0)^{-1} \in \mathbb{R}^{6 \times 6}$ be the approximate inverse of the $6 \times 6$ endpoint Jacobian with respect to the 6 free bins. For any target $y \in \mathbb{R}^6$ with $\|y\|_\infty \le 2^{-37}$, define the Newton-like map on the closed cube $B_\rho(0) \subset \mathbb{R}^6$:
    $$G_y(\delta) := \delta - A\bigl(\Phi(\delta) - y\bigr).$$
    The kernel-checked final certificate `final_cert_ok` establishes:
-   - **Contraction factor:** $\operatorname{Lip}(G_y) \le \kappa \approx 0.136 \le \frac{1}{2}$,
+   - **Contraction factor:** $\mathrm{Lip}(G_y) \le \kappa \approx 0.136 \le \frac{1}{2}$,
    - **Self-map margin:** $G_y(B_\rho(0)) \subseteq B_\rho(0)$ with a $2.25\times$ safety margin,
    - **Nonnegative controls:** $u^* + E\delta \ge 0$ everywhere on $B_\rho(0)$.
 

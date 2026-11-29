@@ -22,11 +22,11 @@ Let $B_n = \{0, 1, \dots, n-1\}^2$ be the $n \times n$ chessboard, and let $\mat
 - **Bishops:** $\mathcal{D}_B = \{(\pm 1, \pm 1)\}$ ($|\mathcal{D}_B| = 4$).
 - **Queens:** $\mathcal{D}_Q = \mathcal{D}_B \cup \{(\pm 1, 0), (0, \pm 1)\}$ ($|\mathcal{D}_Q| = 8$).
 
-Given any subset of occupied squares $S \subseteq B_n$, a legal move is a triple $(p, d, k)$ with $p \in S$, $d \in \mathcal{D}$, and $k \ge 1$ such that the destination $x = p + k d \in B_n$ and all squares $p + j d$ ($1 \le j \le k$) are unoccupied (pieces of the same color block rays and cannot capture each other). Let $\operatorname{moves}_{\mathcal{D}}(n, S)$ be the total number of legal moves.
+Given any subset of occupied squares $S \subseteq B_n$, a legal move is a triple $(p, d, k)$ with $p \in S$, $d \in \mathcal{D}$, and $k \ge 1$ such that the destination $x = p + k d \in B_n$ and all squares $p + j d$ ($1 \le j \le k$) are unoccupied (pieces of the same color block rays and cannot capture each other). Let $\mathrm{moves}_{\mathcal{D}}(n, S)$ be the total number of legal moves.
 
 ### Lemma 1 (Backward-Ray Reformulation)
-For each square $x \in B_n$ and direction $d \in \mathcal{D}$, say that $(x, d)$ is **reachable**, written $\operatorname{reach}(S, x, d)$, if $x \notin S$ and there exists $k \in \{1, \dots, n\}$ such that $x - k d \in S$. Then
-$$\operatorname{moves}_{\mathcal{D}}(n, S) = \sum_{x \in B_n} \sum_{d \in \mathcal{D}} \mathbf{1}_{\operatorname{reach}(S, x, d)}.$$
+For each square $x \in B_n$ and direction $d \in \mathcal{D}$, say that $(x, d)$ is **reachable**, written $\mathrm{reach}(S, x, d)$, if $x \notin S$ and there exists $k \in \{1, \dots, n\}$ such that $x - k d \in S$. Then
+$$\mathrm{moves}_{\mathcal{D}}(n, S) = \sum_{x \in B_n} \sum_{d \in \mathcal{D}} \mathbf{1}_{\mathrm{reach}(S, x, d)}.$$
 
 *Proof.* For a fixed destination $x \notin S$ and arrival direction $d \in \mathcal{D}$, look backward along the ray $x - d, x - 2d, \dots$ until exiting $B_n$. If no square on this backward ray belongs to $S$, no piece can arrive at $x$ in direction $d$. If at least one square belongs to $S$, then the **nearest** occupied square $p = x - k_{\min} d \in S$ has a clear path to $x$ and blocks every occupied square farther back, contributing **exactly one** legal move into $x$ along direction $d$. $\square$
 
@@ -36,7 +36,7 @@ $$\operatorname{moves}_{\mathcal{D}}(n, S) = \sum_{x \in B_n} \sum_{d \in \mathc
 
 Place pieces on the entire perimeter $\partial B_n = \{(r, c) \in B_n : r \in \{0, n-1\} \text{ or } c \in \{0, n-1\}\}$, leaving the $(n-2) \times (n-2)$ interior empty.
 
-For every interior square $x \in \{1, \dots, n-2\}^2$ and every direction $d \in \mathcal{D}$, stepping backward along $-d$ from $x$ must hit $\partial B_n$ before leaving $B_n$. Thus $\operatorname{reach}(\partial B_n, x, d)$ holds for all $(n-2)^2$ interior squares and all $|\mathcal{D}|$ directions, giving:
+For every interior square $x \in \{1, \dots, n-2\}^2$ and every direction $d \in \mathcal{D}$, stepping backward along $-d$ from $x$ must hit $\partial B_n$ before leaving $B_n$. Thus $\mathrm{reach}(\partial B_n, x, d)$ holds for all $(n-2)^2$ interior squares and all $|\mathcal{D}|$ directions, giving:
 $$a(n) \ge 4(n - 2)^2, \qquad q(n) \ge 8(n - 2)^2 \qquad \text{for all } n \ge 2.$$
 
 ---
@@ -44,30 +44,30 @@ $$a(n) \ge 4(n - 2)^2, \qquad q(n) \ge 8(n - 2)^2 \qquad \text{for all } n \ge 2
 ## 3. Master Weighted Prefix-Incidence Inequality
 
 For $(x, d) \in B_n \times \mathcal{D}$, define its **closed backward prefix**
-$$\operatorname{Prefix}(x, d) = \{x - j d : 0 \le j \le n\} \cap B_n.$$
-Notice $j = 0$ is included, so $x \in \operatorname{Prefix}(x, d)$.
+$$\mathrm{Prefix}(x, d) = \{x - j d : 0 \le j \le n\} \cap B_n.$$
+Notice $j = 0$ is included, so $x \in \mathrm{Prefix}(x, d)$.
 
 ### Theorem 2 (Weighted Prefix-Incidence Bound)
 Fix $D \ge 1$ and any integer weights $0 \le w(x, d) \le D$ for $(x, d) \in B_n \times \mathcal{D}$. Define the **load** of each board square $y \in B_n$ by
-$$\operatorname{load}(y) = \sum_{\substack{x \in B_n,\; d \in \mathcal{D} \\ y \in \operatorname{Prefix}(x, d)}} w(x, d).$$
+$$\mathrm{load}(y) = \sum_{\substack{x \in B_n,\; d \in \mathcal{D} \\ y \in \mathrm{Prefix}(x, d)}} w(x, d).$$
 Then for every piece configuration $S \subseteq B_n$,
-$$D \cdot \operatorname{moves}_{\mathcal{D}}(n, S) + \sum_{x \in B_n} \sum_{d \in \mathcal{D}} w(x, d) + \sum_{y \in S} \bigl(D|\mathcal{D}| - \operatorname{load}(y)\bigr) \le D |\mathcal{D}| n^2.$$
+$$D \cdot \mathrm{moves}_{\mathcal{D}}(n, S) + \sum_{x \in B_n} \sum_{d \in \mathcal{D}} w(x, d) + \sum_{y \in S} \bigl(D|\mathcal{D}| - \mathrm{load}(y)\bigr) \le D |\mathcal{D}| n^2.$$
 
-*Proof.* Fix any $(x, d) \in B_n \times \mathcal{D}$ and set $r = \mathbf{1}_{\operatorname{reach}(S, x, d)} + \mathbf{1}_{x \in S}$. Because $\operatorname{reach}(S, x, d)$ requires $x \notin S$, we always have $r \in \{0, 1\}$. Moreover, whenever $r = 1$, at least one square $y \in S$ belongs to $\operatorname{Prefix}(x, d)$ (either $y = x$ when $x \in S$, or $y = x - kd$ when $\operatorname{reach}(S, x, d)$ holds). Thus
-$$r \le 1 \qquad \text{and} \qquad r \le \sum_{y \in S} \mathbf{1}_{y \in \operatorname{Prefix}(x, d)}.$$
+*Proof.* Fix any $(x, d) \in B_n \times \mathcal{D}$ and set $r = \mathbf{1}_{\mathrm{reach}(S, x, d)} + \mathbf{1}_{x \in S}$. Because $\mathrm{reach}(S, x, d)$ requires $x \notin S$, we always have $r \in \{0, 1\}$. Moreover, whenever $r = 1$, at least one square $y \in S$ belongs to $\mathrm{Prefix}(x, d)$ (either $y = x$ when $x \in S$, or $y = x - kd$ when $\mathrm{reach}(S, x, d)$ holds). Thus
+$$r \le 1 \qquad \text{and} \qquad r \le \sum_{y \in S} \mathbf{1}_{y \in \mathrm{Prefix}(x, d)}.$$
 Multiplying the first inequality by $D - w(x, d) \ge 0$ and the second by $w(x, d) \ge 0$ and adding yields
-$$D \cdot r \le \bigl(D - w(x, d)\bigr) + w(x, d) \sum_{y \in S} \mathbf{1}_{y \in \operatorname{Prefix}(x, d)}.$$
+$$D \cdot r \le \bigl(D - w(x, d)\bigr) + w(x, d) \sum_{y \in S} \mathbf{1}_{y \in \mathrm{Prefix}(x, d)}.$$
 Summing over all $(x, d) \in B_n \times \mathcal{D}$:
-- The left-hand side sums to $D \cdot \operatorname{moves}_{\mathcal{D}}(n, S) + D |\mathcal{D}| |S|$ by Lemma 1.
-- Swapping sums on the right-hand side gives $D |\mathcal{D}| n^2 - \sum_{x, d} w(x, d) + \sum_{y \in S} \operatorname{load}(y)$.
+- The left-hand side sums to $D \cdot \mathrm{moves}_{\mathcal{D}}(n, S) + D |\mathcal{D}| |S|$ by Lemma 1.
+- Swapping sums on the right-hand side gives $D |\mathcal{D}| n^2 - \sum_{x, d} w(x, d) + \sum_{y \in S} \mathrm{load}(y)$.
 
 Rearranging completes the proof. $\square$
 
 ### Corollary 3 (Unweighted Bound, $D = 1$)
-If $P \subseteq B_n \times \mathcal{D}$ is any set of selected pairs such that every board square $y \in B_n$ belongs to at most $|\mathcal{D}|$ prefixes $\operatorname{Prefix}(x, d)$ with $(x, d) \in P$, then for every $S \subseteq B_n$,
-$$\operatorname{moves}_{\mathcal{D}}(n, S) \le |\mathcal{D}| n^2 - |P|.$$
+If $P \subseteq B_n \times \mathcal{D}$ is any set of selected pairs such that every board square $y \in B_n$ belongs to at most $|\mathcal{D}|$ prefixes $\mathrm{Prefix}(x, d)$ with $(x, d) \in P$, then for every $S \subseteq B_n$,
+$$\mathrm{moves}_{\mathcal{D}}(n, S) \le |\mathcal{D}| n^2 - |P|.$$
 
-*(Note: Theorem 2 is also the exact LP dual of the natural linear programming relaxation of $\max_S \operatorname{moves}_{\mathcal{D}}(n, S)$, which is why it yields both the uniform closed-form proofs for large $n$ and exact kernel-checkable certificates for small $n$!)*
+*(Note: Theorem 2 is also the exact LP dual of the natural linear programming relaxation of $\max_S \mathrm{moves}_{\mathcal{D}}(n, S)$, which is why it yields both the uniform closed-form proofs for large $n$ and exact kernel-checkable certificates for small $n$!)*
 
 ---
 
@@ -76,7 +76,7 @@ $$\operatorname{moves}_{\mathcal{D}}(n, S) \le |\mathcal{D}| n^2 - |P|.$$
 ### Theorem 4
 For all $n \ge 6$, $a(n) = 4(n - 2)^2$.
 
-*Proof.* By Section 2, $a(n) \ge 4(n - 2)^2$. For the upper bound, we construct a $D_4$-symmetric prefix family $P_B \subseteq B_n \times \mathcal{D}_B$ with $|P_B| = 16(n - 1)$ and $\operatorname{load}(y) \le 4$ for every $y \in B_n$.
+*Proof.* By Section 2, $a(n) \ge 4(n - 2)^2$. For the upper bound, we construct a $D_4$-symmetric prefix family $P_B \subseteq B_n \times \mathcal{D}_B$ with $|P_B| = 16(n - 1)$ and $\mathrm{load}(y) \le 4$ for every $y \in B_n$.
 
 For the southeast direction $d = (1, 1)$, each square $(r, c) \in B_n$ lies on a diagonal of offset $k = |r - c| \in \{0, \dots, n-1\}$ at depth $\min(r, c)$ from the starting border of that diagonal. Select $(x, (1,1)) \in P_B$ iff $\min(r, c) < L_B(n, |r - c|)$, where
 $$L_B(n, k) = \begin{cases} 3 & \text{if } k = 1, \\ 1 & \text{if } k \in \{n - 2, n - 1\}, \\ 2 & \text{otherwise.} \end{cases}$$
@@ -86,8 +86,8 @@ Define $P_B$ for the other three diagonal directions by reflecting the board acc
    $$L_B(n, 0) + 2\sum_{k=1}^{n-1} L_B(n, k) = 2 + 2\bigl(3 + 2(n - 4) + 1 + 1\bigr) = 4n - 4.$$
    Summing over all 4 directions gives $|P_B| = 16(n - 1)$.
 
-2. **Load bound ($\le 4$ at every square):** Let $y = (r, c) \in B_n$, and write $a = r$, $b = n - 1 - r$, $c_0 = c$, $d_0 = n - 1 - c$ (so $a + b = c_0 + d_0 = n - 1$). In direction $(1, 1)$, a prefix $\operatorname{Prefix}(x, (1,1))$ contains $y$ iff $x$ lies at depth $t$ along the same diagonal with $\min(a, c_0) \le t < L_B(n, |a - c_0|)$. Thus the load at $y$ is exactly
-   $$\operatorname{load}(y) = \bigl(L_B(n, |a - c_0|) - \min(a, c_0)\bigr)_+ + \bigl(L_B(n, |b - d_0|) - \min(b, d_0)\bigr)_+ + \bigl(L_B(n, |a - d_0|) - \min(a, d_0)\bigr)_+ + \bigl(L_B(n, |b - c_0|) - \min(b, c_0)\bigr)_+,$$
+2. **Load bound ($\le 4$ at every square):** Let $y = (r, c) \in B_n$, and write $a = r$, $b = n - 1 - r$, $c_0 = c$, $d_0 = n - 1 - c$ (so $a + b = c_0 + d_0 = n - 1$). In direction $(1, 1)$, a prefix $\mathrm{Prefix}(x, (1,1))$ contains $y$ iff $x$ lies at depth $t$ along the same diagonal with $\min(a, c_0) \le t < L_B(n, |a - c_0|)$. Thus the load at $y$ is exactly
+   $$\mathrm{load}(y) = \bigl(L_B(n, |a - c_0|) - \min(a, c_0)\bigr)_+ + \bigl(L_B(n, |b - d_0|) - \min(b, d_0)\bigr)_+ + \bigl(L_B(n, |a - d_0|) - \min(a, d_0)\bigr)_+ + \bigl(L_B(n, |b - c_0|) - \min(b, c_0)\bigr)_+,$$
    where $(u)_+ = \max(u, 0)$. By symmetry of $(a, b)$ and $(c_0, d_0)$, assume $a \le b$, $c_0 \le d_0$, and $a \le c_0$; then the four terms simplify to
    $$\bigl(L_B(n, c_0 - a) - a\bigr)_+ + \bigl(L_B(n, c_0 - a) - d_0\bigr)_+ + \bigl(L_B(n, d_0 - a) - a\bigr)_+ + \bigl(L_B(n, d_0 - a) - c_0\bigr)_+.$$
    Checking the finite cases of $L_B \in \{1, 2, 3\}$ with $a + b = c_0 + d_0 = n - 1 \ge 5$ shows this sum never exceeds $4$:
@@ -116,7 +116,7 @@ For all $n \ge 8$, $q(n) = 8(n - 2)^2$.
 
 Combining both gives $|P_Q| = (8n - 8) + (24n - 24) = 32(n - 1)$.
 
-By $D_4$ symmetry (ordering $a \le b$, $c_0 \le d_0$, $a \le c_0$ with $a + b = c_0 + d_0 = n - 1 \ge 7$), the total orthogonal + diagonal load at any board cell $y \in B_n$ satisfies $\operatorname{load}(y) \le 8$ (verified exhaustively over all case splits of $L_Q$ and edge indicators in Lean's `queen_load_ordered`).
+By $D_4$ symmetry (ordering $a \le b$, $c_0 \le d_0$, $a \le c_0$ with $a + b = c_0 + d_0 = n - 1 \ge 7$), the total orthogonal + diagonal load at any board cell $y \in B_n$ satisfies $\mathrm{load}(y) \le 8$ (verified exhaustively over all case splits of $L_Q$ and edge indicators in Lean's `queen_load_ordered`).
 
 By Corollary 3,
 $$q(n) \le 8n^2 - 32(n - 1) = 8(n - 2)^2. \qquad \square$$
