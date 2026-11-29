@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Magnetic Geodesics on S^2 — Gamma(2) Interleaving Explorer (arXiv:2611.16960)</title>
+<style>
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: #0d1117; color: #e5e7eb;
+  font-family: system-ui, -apple-system, sans-serif;
+}
+.wrap { max-width: 980px; margin: 0 auto; padding: 20px; display: flex; flex-direction: column; gap: 14px; }
+.hdr { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.title { font-size: 16.5px; font-weight: 700; }
+.sub { font-size: 12px; color: #9ca3af; font-family: ui-monospace, monospace; }
+.hdr a { color: #60a5fa; text-decoration: none; }
+.hdr a:hover { text-decoration: underline; }
+.grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+@media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+.card { background: #141923; border: 1px solid #262e3d; border-radius: 10px; padding: 14px 16px; }
+canvas { width: 100%; display: block; border-radius: 6px; background: #0b0f17; }
+.ctrl { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12.5px; }
+input[type=range] { flex: 1; accent-color: #3b82f6; }
+.note { margin-top: 10px; font-size: 12.5px; line-height: 1.5; color: #cbd5e1; }
+.badge { display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-family: ui-monospace, monospace; background: rgba(245,158,11,0.16); color: #fcd34d; border: 1px solid rgba(245,158,11,0.4); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hdr">
+    <div class="title">Ketover's Counterexample: Magnetic Geodesics on S<sup>2</sup> &amp; &Gamma;(2) Interleaving (arXiv:2611.16960)</div>
+    <div class="sub">@devallibus &middot; <a href="https://doi.org/10.5281/zenodo.24662782" target="_blank" rel="noopener">DOI 10.5281/zenodo.24662782</a> &middot; <a href="https://github.com/devallibus/math-proofs" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
+  <div class="grid">
+    <div class="card">
+      <div class="sub" style="margin-bottom:6px;">Upper Half-Plane H &middot; Constant Curvature |&kappa;| = <span id="kLbl">0.50</span> &middot; &Gamma;(2) Translates</div>
+      <canvas id="hp" width="540" height="370"></canvas>
+      <div class="ctrl">
+        <span class="sub">Geodesic curvature |&kappa;|</span>
+        <input id="slK" type="range" min="0.0" max="0.92" step="0.02" value="0.50">
+      </div>
+      <div class="ctrl">
+        <span class="sub">Hyperbolic word A &in; &Gamma;(2)</span>
+        <select id="selWord" style="background:#1f2937;color:#e5e7eb;border:1px solid #374151;border-radius:6px;padding:4px 8px;">
+          <option value="0">T^2 * S T^-2 S^-1 (tr = 6)</option>
+          <option value="1">T^2 * (S T^-2 S^-1)^2 (tr = 10)</option>
+          <option value="2">T^4 * S T^-2 S^-1 (tr = 10)</option>
+        </select>
+      </div>
+    </div>
+    <div class="card">
+      <div class="sub" style="margin-bottom:6px;">Cusp-Cap Clairaut Magnetic Spiral (||q|| &le; e<sup>-200</sup>)</div>
+      <canvas id="cap" width="420" height="370"></canvas>
+      <div class="note">
+        <span class="badge">Lean 4 Kernel Verified (7,678 lines)</span><br><br>
+        Every simple closed |&kappa;| = 1/2 magnetic geodesic on the capped 3-cusped sphere either:<br>
+        &bull; <strong>Enters a cap</strong> &rarr; conserved Clairaut invariant forces &Delta;&theta; &gt; 2&pi; across the cusp collar, forcing a self-intersection (right); or<br>
+        &bull; <strong>Stays in the hyperbolic thick part</strong> &rarr; lifts to a |&kappa;| = 1/2 circular arc in H invariant under a hyperbolic A &in; &Gamma;(2), whose &Gamma;(2)-translate strictly interleaves its real endpoints and forces a crossing (left).
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const WORDS = [
+  // [[a,b],[c,d]] in Gamma(2) with |a+d| > 2
+  { mat: [[5, 2], [2, 1]], g: [[1, 0], [2, 1]] },      // T^2 * L^2, interleaved by L^2
+  { mat: [[9, 4], [4, 2]], g: [[1, 2], [0, 1]] },      // wait det=2; use exact SL2(Z): T^2 * L^4 = [[1,2],[0,1]]*[[1,0],[4,1]] = [[9,2],[4,1]]
+  { mat: [[9, 4], [2, 1]], g: [[1, 0], [2, 1]] },      // T^4 * L^2 = [[9,4],[2,1]]
+];
+WORDS[1] = { mat: [[9, 2], [4, 1]], g: [[1, 0], [-2, 1]] };
+
+function fixedPts([[a, b], [c, d]]) {
+  // c x^2 + (d - a) x - b = 0
+  const disc = (d - a) * (d - a) + 4 * b * c;
+  const r1 = (a - d - Math.sqrt(disc)) / (2 * c);
+  const r2 = (a - d + Math.sqrt(disc)) / (2 * c);
+  return [Math.min(r1, r2), Math.max(r1, r2)];
+}
+function mobius([[a, b], [c, d]], x) { return (a * x + b) / (c * x + d); }
+
+function drawHP() {
+  const cv = document.getElementById("hp");
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 520, h = 360;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const kappa = Number(document.getElementById("slK").value);
+  document.getElementById("kLbl").textContent = kappa.toFixed(2);
+  const word = WORDS[Number(document.getElementById("selWord").value)];
+  const [x1, x2] = fixedPts(word.mat);
+  const gx1 = mobius(word.g, x1), gx2 = mobius(word.g, x2);
+  const t1 = Math.min(gx1, gx2), t2 = Math.max(gx1, gx2);
+
+  const xmin = Math.min(-1.2, x1 - 0.5, t1 - 0.5);
+  const xmax = Math.max(2.6, x2 + 0.5, t2 + 0.5);
+  const ymax = (xmax - xmin) * 0.62;
+  const toPx = (x, y) => [((x - xmin) / (xmax - xmin)) * (w - 28) + 14, h - 28 - (y / ymax) * (h - 42)];
+
+  // Gamma(2) vertical guides
+  ctx.strokeStyle = "rgba(148,163,184,0.18)";
+  ctx.lineWidth = 1;
+  for (let gx = Math.ceil(xmin); gx <= Math.floor(xmax); gx++) {
+    const [px, py0] = toPx(gx, 0), [, py1] = toPx(gx, ymax);
+    ctx.beginPath(); ctx.moveTo(px, py0); ctx.lineTo(px, py1); ctx.stroke();
+    ctx.fillStyle = "#64748b"; ctx.font = "11px ui-monospace, monospace";
+    ctx.fillText(String(gx), px - 3, h - 11);
+  }
+  // Real axis
+  ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(14, h - 28); ctx.lineTo(w - 14, h - 28); ctx.stroke();
+
+  function arcParams(a, b) {
+    const xm = 0.5 * (a + b), half = 0.5 * (b - a);
+    // For |kappa| < 1: center y_c = half * kappa / sqrt(1 - kappa^2), R = half / sqrt(1 - kappa^2)
+    const sq = Math.sqrt(Math.max(0.01, 1 - kappa * kappa));
+    return { xm, yc: half * kappa / sq, R: half / sq };
+  }
+  function drawArc(a, b, color) {
+    const { xm, yc, R } = arcParams(a, b);
+    let a1 = Math.atan2(-yc, a - xm), a2 = Math.atan2(-yc, b - xm);
+    if (a1 < a2) a1 += 2 * Math.PI;
+    ctx.strokeStyle = color; ctx.lineWidth = 2.8;
+    ctx.beginPath();
+    let started = false;
+    for (let i = 0; i <= 140; i++) {
+      const ang = a2 + (a1 - a2) * (i / 140);
+      const x = xm + R * Math.cos(ang), y = yc + R * Math.sin(ang);
+      if (y >= 0 && y <= ymax * 1.05) {
+        const [px, py] = toPx(x, y);
+        if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+      }
+    }
+    ctx.stroke();
+    return { xm, yc, R };
+  }
+  const c1 = drawArc(x1, x2, "#60a5fa");
+  const c2 = drawArc(t1, t2, "#f87171");
+
+  // Compute and highlight crossing
+  const dx = c2.xm - c1.xm, dy = c2.yc - c1.yc, dd = Math.hypot(dx, dy);
+  if (dd > 1e-6 && dd < c1.R + c2.R && dd > Math.abs(c1.R - c2.R)) {
+    const aa = (c1.R * c1.R - c2.R * c2.R + dd * dd) / (2 * dd);
+    const hh = Math.sqrt(Math.max(0, c1.R * c1.R - aa * aa));
+    for (const sgn of [1, -1]) {
+      const ix = c1.xm + aa * dx / dd - sgn * hh * dy / dd;
+      const iy = c1.yc + aa * dy / dd + sgn * hh * dx / dd;
+      if (iy > 0.01 && iy < ymax) {
+        const [px, py] = toPx(ix, iy);
+        ctx.fillStyle = "#fbbf24";
+        ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#fff"; ctx.lineWidth = 1.5; ctx.stroke();
+      }
+    }
+  }
+}
+
+let phase = 0;
+function drawCap() {
+  const cv = document.getElementById("cap");
+  const ctx = cv.getContext("2d");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || 380, h = 230;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, w, h);
+
+  const cx = w * 0.5, cy = h * 0.5;
+  const R = Math.min(w, h) * 0.44;
+  ctx.strokeStyle = "rgba(148,163,184,0.35)"; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+  ctx.fillStyle = "rgba(59,130,246,0.12)";
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.68, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "rgba(251,146,60,0.25)"; ctx.strokeStyle = "#f97316";
+  ctx.beginPath(); ctx.arc(cx, cy, R * 0.28, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+  ctx.strokeStyle = "#c084fc"; ctx.lineWidth = 2.4;
+  ctx.beginPath();
+  for (let i = 0; i <= 260; i++) {
+    const s = (i / 260) * 2 - 1;
+    const r = R * (0.18 + 0.80 * s * s);
+    const th = phase + 1.32 * Math.PI * (s + 1);
+    const px = cx + r * Math.cos(th), py = cy + r * Math.sin(th);
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+
+  const s0 = 1 / 1.32;
+  const r0 = R * (0.18 + 0.80 * s0 * s0);
+  const th0 = phase + 1.32 * Math.PI * (s0 + 1);
+  ctx.fillStyle = "#fbbf24";
+  ctx.beginPath(); ctx.arc(cx + r0 * Math.cos(th0), cy + r0 * Math.sin(th0), 5.5, 0, Math.PI * 2); ctx.fill();
+}
+
+document.getElementById("slK").addEventListener("input", drawHP);
+document.getElementById("selWord").addEventListener("change", drawHP);
+window.addEventListener("resize", () => { drawHP(); drawCap(); });
+drawHP();
+function anim() { phase += 0.008; drawCap(); requestAnimationFrame(anim); }
+anim();
+</script>
+</body>
+</html>
