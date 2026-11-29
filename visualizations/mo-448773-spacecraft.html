@@ -9,15 +9,36 @@
 html, body {
   margin: 0;
   padding: 0;
+  background: var(--background, #0d1117);
   font-family: var(--font-sans, system-ui, -apple-system, sans-serif);
   color: var(--foreground, #e5e7eb);
 }
 .wrap {
   width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 18px 20px 24px 20px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
 }
+.page-hdr {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+}
+.page-title {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.page-hdr a {
+  color: #60a5fa;
+  text-decoration: none;
+}
+.page-hdr a:hover { text-decoration: underline; }
 .sub {
   font-size: 11px;
   color: var(--muted-foreground, #9ca3af);
@@ -164,6 +185,10 @@ input[type=range] {
 </head>
 <body>
 <div class="wrap">
+  <div class="page-hdr">
+    <div class="page-title">4D Spacecraft Single Rigid Thruster — Exact Lean 4 Return Loop (MathOverflow #448773)</div>
+    <div class="sub">@devallibus &middot; <a href="https://doi.org/10.5281/zenodo.24659209" target="_blank" rel="noopener">DOI 10.5281/zenodo.24659209</a> &middot; <a href="https://github.com/devallibus/math-proofs" target="_blank" rel="noopener">GitHub</a></div>
+  </div>
   <div class="main-grid">
     <div class="stage-box" id="stageBox">
       <canvas id="stage"></canvas>

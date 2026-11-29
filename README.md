@@ -14,7 +14,13 @@ Every Lean 4 proof in this repository was kernel-verified with zero `sorry`, zer
 
 ## Visualizations
 
-- **[4D Spacecraft Single Rigid Thruster (`mo-448773`)](visualizations/mo-448773-spacecraft.html)** — Interactive 4D tesseract + thruster plume + 6D angular momentum ($\mathfrak{so}(4)$) + 100-bin throttle visualization driven directly by the exact `uBaseData` control schedule verified in [`lean/mo-448773.lean`](lean/mo-448773.lean) (returns to rest with $\|L(50)\|_\infty = 2.73 \times 10^{-8}$). Raw 401-frame $\mathrm{SO}(4)$ trajectory export for 3D engines (e.g., `BRUTAL + Torrea`): [`visualizations/mo-448773-trajectory.json`](visualizations/mo-448773-trajectory.json).
+### 4D Spacecraft Single Rigid Thruster (`mo-448773`)
+
+[![4D Spacecraft Single Rigid Thruster Return Loop](visualizations/mo-448773-animation.gif)](https://devallibus.github.io/math-proofs/visualizations/mo-448773-spacecraft.html)
+
+- **[Launch Interactive 4D Visualization (GitHub Pages)](https://devallibus.github.io/math-proofs/visualizations/mo-448773-spacecraft.html)** — Drag to orbit in 3D, scrub $t \in [0, 50]$, and watch the exact `uBaseData` control schedule from [`lean/mo-448773.lean`](lean/mo-448773.lean) return the 4D spacecraft to rest ($\|L_{\mathrm{num}}(50)\|_\infty \approx 9.3 \times 10^{-23}$).
+- **Publication Figure:** [`visualizations/mo-448773-figure.png`](visualizations/mo-448773-figure.png)
+- **Raw 401-Frame $\mathrm{SO}(4)$ Trajectory Dataset** (for 3D engines such as `BRUTAL + Torrea`): [`visualizations/mo-448773-trajectory.json`](visualizations/mo-448773-trajectory.json)
 
 ## Partial Results & Computational Notes
 

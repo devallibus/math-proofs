@@ -1,9 +1,13 @@
 # Global Angular-Velocity Controllability of a 4D Spacecraft with a Single Rigid Nonnegative Thruster (MathOverflow #448773)
 
 **Problem:** [MathOverflow #448773](https://mathoverflow.net/questions/448773) (`mo-448773`)  
+**Zenodo Preprint:** [10.5281/zenodo.24659209](https://doi.org/10.5281/zenodo.24659209)  
+**Interactive 4D Rendering:** [Launch on GitHub Pages](https://devallibus.github.io/math-proofs/visualizations/mo-448773-spacecraft.html) · [Trajectory JSON](../visualizations/mo-448773-trajectory.json)  
 **Formal Lean 4 Proof:** [`lean/mo-448773.lean`](../lean/mo-448773.lean) (5,483 lines, 398.64 KiB)  
 **Upstream PR:** [lefttosolve2/open-math-agents#103451](https://github.com/lefttosolve2/open-math-agents/pull/103451)  
 **Author / Credit:** `@devallibus`
+
+![4D Spacecraft Return Loop Animation](../visualizations/mo-448773-animation.gif)
 
 ---
 
