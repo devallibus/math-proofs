@@ -4,6 +4,11 @@ Human-readable mathematical writeups and formally verified Lean 4 proofs submitt
 
 Every Lean 4 proof in this repository was kernel-verified with zero `sorry`, zero `native_decide`, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
+> **On Verification vs. Gatekeeping (MathOverflow / Stack Exchange):**
+> Complete, machine-checked Lean 4 proofs for MathOverflow [#448773](https://mathoverflow.net/questions/448773) (unanswered since June 2023) and [#499752](https://mathoverflow.net/questions/499752) (open since August 2025)—each accompanied by a full human-readable mathematical writeup, an immutable Zenodo DOI, an interactive visualization, and a zero-`sorry` kernel-verified proof using only standard axioms—were posted truthfully and promptly **hidden and met with an account suspension** by MathOverflow moderators under their blanket anti-AI policy.
+>
+> When a community would rather bury a machine-verified solution to a long-standing open question than accept how it was produced, it reveals an uncomfortable truth: the priority is no longer solving mathematics, it is protecting a closed-club ritual of status signaling. A proof compiled by the Lean 4 kernel does not ask for permission, reputation points, or moderator approval—either the theorem typechecks or it does not. Every proof, preprint, Lean source file, and interactive simulation therefore lives here and permanently on Zenodo, open to anyone who actually cares about the answer.
+
 ## Proofs
 
 | Problem | Summary | Writeup | Lean 4 Proof | Zenodo DOI | Upstream PR |
