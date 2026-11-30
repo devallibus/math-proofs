@@ -5,7 +5,7 @@ Human-readable mathematical writeups and formally verified Lean 4 proofs submitt
 Every Lean 4 proof in this repository was kernel-verified with zero `sorry`, zero `native_decide`, and only standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 > **Note on MathOverflow / Stack Exchange:**
-> Complete, kernel-verified Lean 4 proofs for MathOverflow [#448773](https://mathoverflow.net/questions/448773) (unanswered since 2023) and [#499752](https://mathoverflow.net/questions/499752) were posted truthfully with full writeups, Zenodo DOIs, and interactive visualizations—and promptly hidden with an account suspension under a blanket anti-AI rule. A community that buries machine-checked proofs of its own open questions cares nothing for solutions; it is pure academic onanism. A Lean 4 proof does not ask for reputation points—either it typechecks or it does not.
+> Complete, kernel-verified Lean 4 proofs for MathOverflow [#448773](https://mathoverflow.net/questions/448773) (unanswered since 2023) and [#499752](https://mathoverflow.net/questions/499752) were posted truthfully with full writeups, Zenodo DOIs, and interactive visualizations—and promptly hidden with an account suspension under a blanket anti-AI rule. A community that buries machine-checked proofs of its own open questions cares nothing for solutions; it is pure academic onanism.
 
 ## Proofs
 
