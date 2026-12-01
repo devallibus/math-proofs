@@ -1,8 +1,11 @@
 # Machine-Checked Math Proofs, Extremal Graph Records & Preprints
 
-**Author:** **de Vallibus** (`@devallibus`) · [Zenodo Archive (18 DOIs)](https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22de%20Vallibus%20(%40devallibus)%22) · [House of Graphs (`#58263`–`#58268`)](https://houseofgraphs.org/graphs/58263) · [Left to Solve Profile](https://lefttosolve.com/a/devallibus) · [Interactive Visualizations](https://devallibus.github.io/math-proofs/visualizations/mo-448773-spacecraft.html)
+**Author:** **de Vallibus** (`@devallibus`) · [Zenodo Archive (18 DOIs)](https://zenodo.org/search?q=metadata.creators.person_or_org.name%3A%22de%20Vallibus%20(%40devallibus)%22) · [House of Graphs (`#58263`–`#58268`)](https://houseofgraphs.org/graphs/58263) · [Left to Solve Profile](https://lefttosolve.com/a/devallibus) · [GitHub Discussions](https://github.com/devallibus/math-proofs/discussions) · [Interactive Visualizations](https://devallibus.github.io/math-proofs/visualizations/mo-448773-spacecraft.html)
 
 This repository collects formally verified **Lean 4.33.1** proofs (**99,471 verified lines**), extremal graph-theory constructions and world records, independent standalone verifiers, graph6 datasets, and human-readable mathematical writeups by **de Vallibus (`@devallibus`)**.
+
+> **Invitation for Mathematical Scrutiny & Peer Review:**
+> Much of the search, formalization, and writeup work here was carried out using LLM-assisted mathematical workflows, backed by independent Lean 4.33.1 kernel checks and standalone Python verifiers. Because automated pipelines can still harbor subtle specification mismatches, overlooked literature, or framing errors even when a proof type-checks, **critical assessment from practicing mathematicians is genuinely needed and warmly welcomed**. If you spot any flaw, missing attribution, or question about our definitions or methodology, please open a thread in **[GitHub Discussions](https://github.com/devallibus/math-proofs/discussions)** or **[Issues](https://github.com/devallibus/math-proofs/issues)**.
 
 - **Formal Verification Standard:** Every Lean 4 certificate in [`lean/`](lean/) is kernel-verified with **zero `sorry`**, **zero `admit`**, **zero `native_decide`**, and strictly standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Computational Verification Standard:** Every extremal graph record in [`notes/`](notes/) is accompanied by a standalone zero-shared-code Python verifier and canonical graph6 / algebraic specification.
