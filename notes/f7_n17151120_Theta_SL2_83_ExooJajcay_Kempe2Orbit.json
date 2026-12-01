@@ -1,0 +1,16 @@
+{
+  "name": "f7_n17151120_SL2_83_ExooJajcay",
+  "credit": "@devallibus (de Vallibus)",
+  "mode": "algebraic_equivariant",
+  "algebraic_kind": "theta_2orbit_kempe",
+  "target_k": 7,
+  "n": 17151120,
+  "m": 25726680,
+  "prime": 83,
+  "projective": false,
+  "group_order": 571704,
+  "base_n": 1143408,
+  "base_girth": 30,
+  "gen_a": [0, 1, 82, 6],
+  "gen_b": [1, 11, 23, 5]
+}
