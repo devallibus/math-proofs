@@ -16,9 +16,10 @@ Ramsey/Turán block-intersection bounds, and the 1-Redundant Edge-Sum Inequality
 2. `H2` (Critical `σ = 2` Non-Redundant Boundary for `n ≥ 9`): Every graph `G` on `n ≥ 9`
    vertices with `σ(G) = 2` and some vertex `v₀` satisfying `σ(G \ v₀) ≤ 1` satisfies
    `σ(Gᶜ) ≥ n - 4`.
-3. `H3` (2-Core 1-Redundant Edge-Sum Inequality): Every 1-redundant graph `K` on `m ≥ 8`
+3. `H3` (2-Core 1-Redundant Capped-Excess Inequality): Every 1-redundant graph `K` on `m ≥ 8`
    vertices with maximum saving `s ≥ 2` (`∀ v, σ(K \ v) = s`) and either `m = 8` or minimum
-   degree `δ(K) ≥ 2` satisfies `2 * e(K) ≤ s * (m + 2) + 2`.
+   degree `δ(K) ≥ 2` satisfies
+   `∑ v : Fin m, min 6 (deg_K(v) - (s - 2)) ≤ 2 * m + 2 * s + 2`.
 
 In this file we prove unconditionally in Lean 4:
 - Block-packing algebra, maximum-saving and maximum-coverage packing existence, and `deg ≤ 1`
@@ -84,8 +85,7 @@ def H3 : Prop :=
     HasSaving s → ¬ HasSaving (s + 1) →
     (∀ v : Fin m, ∃ L : List (Finset (Fin m) × ℕ), L.Pairwise (fun a b => Disjoint a.1 b.1) ∧
       (∀ p ∈ L, v ∉ p.1 ∧ IsElem p.1 p.2) ∧ s ≤ (L.map Prod.snd).sum) →
-    2 * (((Finset.univ : Finset (Fin m)) ×ˢ Finset.univ).filter
-      (fun p => p.1 < p.2 ∧ K.Adj p.1 p.2)).card ≤ s * (m + 2) + 2
+    ∑ v : Fin m, min 6 ((Finset.univ.filter (K.Adj v)).card - (s - 2)) ≤ 2 * m + 2 * s + 2
 
 /- ============================================================================
    SECTION 1: Block-Packing Algebra, Max-Saving Existence & `deg ≤ 1` Invariance
@@ -2385,10 +2385,22 @@ lemma hasSaving_of_compl_girth_ge_five {m : ℕ} (hm : 5 ≤ m) (H : SimpleGraph
           exact hasSaving_le_of_le (by omega) hham
 
 /- ============================================================================
-   SECTION 5: 2-Core Peeling & Refutation of All-`v`-Redundancy
+   SECTION 5: 2-Core Peeling & Refutation of All-`v`-Redundancy (Capped Excess)
    ============================================================================ -/
 
-lemma oneRedundant_edge_bound_of_h3 (h3 : H3) :
+lemma min6_le_one_of_le_one {d s : ℕ} (hd : d ≤ 1) : min 6 (d - (s - 2)) ≤ 1 := by omega
+
+lemma min6_le_succ_of_le_succ {d d' s : ℕ} (h : d ≤ d' + 1) :
+    min 6 (d - (s - 2)) ≤ min 6 (d' - (s - 2)) + 1 := by omega
+
+lemma min6_le_of_le {d d' s : ℕ} (h : d ≤ d') :
+    min 6 (d - (s - 2)) ≤ min 6 (d' - (s - 2)) := by omega
+
+lemma six_le_min6_add_min6 {d1 d2 s t n : ℕ} (hs : 2 ≤ s) (ht : 2 ≤ t)
+    (hst : s + t + 3 ≤ n) (hd : d1 + d2 = n - 1) :
+    6 ≤ min 6 (d1 - (s - 2)) + min 6 (d2 - (t - 2)) := by omega
+
+lemma oneRedundant_cap6_bound_of_h3 (h3 : H3) :
     ∀ {m s : ℕ}, 8 ≤ m → 2 ≤ s → ∀ (K : SimpleGraph (Fin m)) [DecidableRel K.Adj],
       let IsElem (B : Finset (Fin m)) (w : ℕ) : Prop :=
         (3 ≤ B.card ∧ w + 2 = B.card ∧ ∃ F : Finset (Sym2 (Fin m)), F.card + 3 ≤ B.card ∧
@@ -2401,8 +2413,7 @@ lemma oneRedundant_edge_bound_of_h3 (h3 : H3) :
       HasSaving s → ¬ HasSaving (s + 1) →
       (∀ v : Fin m, ∃ L : List (Finset (Fin m) × ℕ), L.Pairwise (fun a b => Disjoint a.1 b.1) ∧
         (∀ p ∈ L, v ∉ p.1 ∧ IsElem p.1 p.2) ∧ s ≤ (L.map Prod.snd).sum) →
-      2 * (((Finset.univ : Finset (Fin m)) ×ˢ Finset.univ).filter
-        (fun p => p.1 < p.2 ∧ K.Adj p.1 p.2)).card ≤ s * (m + 2) + 2 := by
+      ∑ v : Fin m, min 6 ((Finset.univ.filter (K.Adj v)).card - (s - 2)) ≤ 2 * m + 2 * s + 2 := by
   intro m
   induction m using Nat.strong_induction_on with
   | h m ih =>
@@ -2419,14 +2430,16 @@ lemma oneRedundant_edge_bound_of_h3 (h3 : H3) :
         have hmap_f : (Finset.univ : Finset (Fin m')).map f =
             (Finset.univ : Finset (Fin (m' + 1))).erase x :=
           succAboveEmb_univ_map_eq_erase x
+        let K' : SimpleGraph (Fin m') := K.comap f
+        let instK' : DecidableRel K'.Adj := fun i j => instK (f i) (f j)
         have hs' := hasSaving_comap_of_hasSavingOn f hmap_f
           (hasSavingOn_erase_iff_avoid.mpr (hred x))
         have hns1' : ¬ ∃ L : List (Finset (Fin m') × ℕ), L.Pairwise (fun a b => Disjoint a.1 b.1) ∧
             (∀ p ∈ L,
               (3 ≤ p.1.card ∧ p.2 + 2 = p.1.card ∧ ∃ F : Finset (Sym2 (Fin m')), F.card + 3 ≤ p.1.card ∧
-                ∀ u ∈ p.1, ∀ v ∈ p.1, u ≠ v → ¬ (K.comap f).Adj u v → s(u, v) ∈ F) ∨
+                ∀ u ∈ p.1, ∀ v ∈ p.1, u ≠ v → ¬ K'.Adj u v → s(u, v) ∈ F) ∨
               ∃ (k : ℕ) (g : Fin (k + 3) ↪ Fin m'), Finset.univ.map g = p.1 ∧ p.2 = (k + 3) / 2 ∧
-                ∀ i : Fin (k + 3), (K.comap f).Adj (g i)
+                ∀ i : Fin (k + 3), K'.Adj (g i)
                   (g ⟨(i.1 + 1) % (k + 3), Nat.mod_lt _ (Nat.succ_pos _)⟩)) ∧
             s + 1 ≤ (L.map Prod.snd).sum := by
           intro h1'
@@ -2436,9 +2449,9 @@ lemma oneRedundant_edge_bound_of_h3 (h3 : H3) :
             ∃ L : List (Finset (Fin m') × ℕ), L.Pairwise (fun a b => Disjoint a.1 b.1) ∧
               (∀ p ∈ L, w ∉ p.1 ∧
                 ((3 ≤ p.1.card ∧ p.2 + 2 = p.1.card ∧ ∃ F : Finset (Sym2 (Fin m')), F.card + 3 ≤ p.1.card ∧
-                  ∀ u ∈ p.1, ∀ v ∈ p.1, u ≠ v → ¬ (K.comap f).Adj u v → s(u, v) ∈ F) ∨
+                  ∀ u ∈ p.1, ∀ v ∈ p.1, u ≠ v → ¬ K'.Adj u v → s(u, v) ∈ F) ∨
                 ∃ (k : ℕ) (g : Fin (k + 3) ↪ Fin m'), Finset.univ.map g = p.1 ∧ p.2 = (k + 3) / 2 ∧
-                  ∀ i : Fin (k + 3), (K.comap f).Adj (g i)
+                  ∀ i : Fin (k + 3), K'.Adj (g i)
                     (g ⟨(i.1 + 1) % (k + 3), Nat.mod_lt _ (Nat.succ_pos _)⟩))) ∧
               s ≤ (L.map Prod.snd).sum := by
           intro w
@@ -2461,15 +2474,88 @@ lemma oneRedundant_edge_bound_of_h3 (h3 : H3) :
             have hne : f i ≠ f w := (Finset.mem_erase.mp (Finset.mem_erase.mp hfi).2).1
             exact Finset.mem_erase.mpr ⟨fun h => hne (congrArg f h), Finset.mem_univ i⟩
           exact hasSavingOn_erase_iff_avoid.mp (hasSavingOn_mono hpull_sub hpull)
-        have hih := @ih m' (Nat.lt_succ_self m') s hm'8 hs2 (K.comap f)
-          (fun i j => instK (f i) (f j)) hs' hns1' hred'
-        have he_comap := @edges_comap_mono_eq m' (m' + 1) K instK f
-          (fun i j => Fin.succAbove_lt_succAbove_iff) (fun i j => instK (f i) (f j))
-        rw [hmap_f] at he_comap
-        rw [he_comap] at hih
-        have he_er := edge_erase_eq K Finset.univ (Finset.mem_univ x)
-        rw [he_er]
-        have hmul : s * (m' + 1 + 2) + 2 = s * (m' + 2) + s + 2 := by ring
+        have hih := @ih m' (Nat.lt_succ_self m') s hm'8 hs2 K' instK' hs' hns1' hred'
+        rw [Fin.sum_univ_succAbove (fun v => min 6 ((Finset.univ.filter (K.Adj v)).card - (s - 2))) x]
+        have hgx : min 6 ((Finset.univ.filter (K.Adj x)).card - (s - 2)) ≤ 1 :=
+          min6_le_one_of_le_one hx_le1
+        have hdeg_er : ∀ w : Fin m',
+            (Finset.univ.filter (K'.Adj w)).card =
+              (((Finset.univ : Finset (Fin (m' + 1))).erase x).filter (K.Adj (f w))).card := by
+          intro w
+          rw [← Finset.card_map f]
+          congr 1
+          ext z
+          simp only [Finset.mem_map, Finset.mem_filter, Finset.mem_univ, true_and]
+          constructor
+          · rintro ⟨u, hu, rfl⟩
+            refine ⟨?_, hu⟩
+            rw [← hmap_f]
+            exact Finset.mem_map_of_mem f (Finset.mem_univ u)
+          · rintro ⟨hz_er, hadj⟩
+            rw [← hmap_f] at hz_er
+            obtain ⟨u, _, rfl⟩ := Finset.mem_map.mp hz_er
+            exact ⟨u, hadj, rfl⟩
+        have hgw_le_succ : ∀ w : Fin m',
+            min 6 ((Finset.univ.filter (K.Adj (x.succAbove w))).card - (s - 2)) ≤
+              min 6 ((Finset.univ.filter (K'.Adj w)).card - (s - 2)) + 1 := by
+          intro w
+          apply min6_le_succ_of_le_succ
+          rw [hdeg_er w]
+          have hsub : Finset.univ.filter (K.Adj (f w)) ⊆
+              insert x (((Finset.univ : Finset (Fin (m' + 1))).erase x).filter (K.Adj (f w))) := by
+            intro z hz
+            by_cases hzx : z = x
+            · exact hzx ▸ Finset.mem_insert_self _ _
+            · exact Finset.mem_insert_of_mem
+                (Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨hzx, Finset.mem_univ z⟩, (Finset.mem_filter.mp hz).2⟩)
+          exact (Finset.card_le_card hsub).trans (Finset.card_insert_le _ _)
+        have hgw_le_of_nadj : ∀ w : Fin m', ¬ K.Adj x (f w) →
+            min 6 ((Finset.univ.filter (K.Adj (x.succAbove w))).card - (s - 2)) ≤
+              min 6 ((Finset.univ.filter (K'.Adj w)).card - (s - 2)) := by
+          intro w hnadj
+          apply min6_le_of_le
+          rw [hdeg_er w]
+          refine Finset.card_le_card (fun z hz => ?_)
+          have hadj := (Finset.mem_filter.mp hz).2
+          refine Finset.mem_filter.mpr ⟨Finset.mem_erase.mpr ⟨?_, Finset.mem_univ z⟩, hadj⟩
+          rintro rfl
+          exact hnadj hadj.symm
+        have hsum_step :
+            (∑ w : Fin m', min 6 ((Finset.univ.filter (K.Adj (x.succAbove w))).card - (s - 2))) ≤
+            (∑ w : Fin m', min 6 ((Finset.univ.filter (K'.Adj w)).card - (s - 2))) + 1 := by
+          by_cases hex_nb : ∃ w₀ : Fin m', K.Adj x (f w₀)
+          · obtain ⟨w₀, hw₀⟩ := hex_nb
+            have h1 := (Finset.add_sum_erase Finset.univ
+              (fun w => min 6 ((Finset.univ.filter (K.Adj (x.succAbove w))).card - (s - 2)))
+              (Finset.mem_univ w₀)).symm
+            have h2 := (Finset.add_sum_erase Finset.univ
+              (fun w => min 6 ((Finset.univ.filter (K'.Adj w)).card - (s - 2)))
+              (Finset.mem_univ w₀)).symm
+            rw [h1, h2]
+            have hw₀_step := hgw_le_succ w₀
+            have hrest :
+                (∑ w ∈ Finset.univ.erase w₀,
+                  min 6 ((Finset.univ.filter (K.Adj (x.succAbove w))).card - (s - 2))) ≤
+                (∑ w ∈ Finset.univ.erase w₀,
+                  min 6 ((Finset.univ.filter (K'.Adj w)).card - (s - 2))) := by
+              refine Finset.sum_le_sum (fun w hw => hgw_le_of_nadj w (fun hadj => ?_))
+              have hne : f w ≠ f w₀ := fun heq => (Finset.mem_erase.mp hw).1 (f.injective heq)
+              have hpair_sub : ({f w, f w₀} : Finset (Fin (m' + 1))) ⊆ Finset.univ.filter (K.Adj x) := by
+                intro z hz
+                simp only [Finset.mem_insert, Finset.mem_singleton] at hz
+                rcases hz with rfl | rfl
+                · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hadj⟩
+                · exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, hw₀⟩
+              have h2le : 2 ≤ (Finset.univ.filter (K.Adj x)).card := by
+                calc 2 = ({f w, f w₀} : Finset (Fin (m' + 1))).card := (Finset.card_pair hne).symm
+                  _ ≤ (Finset.univ.filter (K.Adj x)).card := Finset.card_le_card hpair_sub
+              omega
+            omega
+          · have hrest :
+                (∑ w : Fin m', min 6 ((Finset.univ.filter (K.Adj (x.succAbove w))).card - (s - 2))) ≤
+                (∑ w : Fin m', min 6 ((Finset.univ.filter (K'.Adj w)).card - (s - 2))) :=
+              Finset.sum_le_sum (fun w _ => hgw_le_of_nadj w (fun h => hex_nb ⟨w, h⟩))
+            omega
         omega
 
 lemma no_all_v_redundant_of_h3 (h3 : H3) {n s t : ℕ} (hn : 8 ≤ n) (hs2 : 2 ≤ s) (ht2 : 2 ≤ t)
@@ -2490,25 +2576,23 @@ lemma no_all_v_redundant_of_h3 (h3 : H3) {n s t : ℕ} (hn : 8 ≤ n) (hs2 : 2 �
       (∀ p ∈ L, v ∉ p.1 ∧ IsElem Gᶜ p.1 p.2) ∧ t ≤ (L.map Prod.snd).sum) →
     False := by
   intro IsElem HasSaving hs hns1 ht hnt1 hredG hredGc
-  have heG := oneRedundant_edge_bound_of_h3 h3 hn hs2 G hs hns1 hredG
-  have heGc := oneRedundant_edge_bound_of_h3 h3 hn ht2 Gᶜ ht hnt1 hredGc
-  have htot := two_mul_edges_add_compl_eq G Finset.univ
-  rw [Finset.card_fin] at htot
-  have hst_mul : (s + t) * (n + 2) ≤ (n - 3) * (n + 2) :=
-    Nat.mul_le_mul_right (n + 2) (by omega)
-  have hlin : s * (n + 2) + t * (n + 2) = (s + t) * (n + 2) := (Nat.add_mul s t (n + 2)).symm
-  let k := n - 8
-  have hrhs : n * (n - 1) = k * k + 15 * k + 56 := by
-    have h1 : n = k + 8 := by dsimp [k]; omega
-    have h2 : n - 1 = k + 7 := by dsimp [k]; omega
-    rw [h2, h1]; ring
-  have hub : (n - 3) * (n + 2) = k * k + 15 * k + 50 := by
-    have h1 : n - 3 = k + 5 := by dsimp [k]; omega
-    have h2 : n + 2 = k + 10 := by dsimp [k]; omega
-    rw [h1, h2]; ring
-  rw [hrhs] at htot
-  rw [hub] at hst_mul
+  have heG := oneRedundant_cap6_bound_of_h3 h3 hn hs2 G hs hns1 hredG
+  have heGc := oneRedundant_cap6_bound_of_h3 h3 hn ht2 Gᶜ ht hnt1 hredGc
+  have hpt : ∀ v : Fin n,
+      6 ≤ min 6 ((Finset.univ.filter (G.Adj v)).card - (s - 2)) +
+          min 6 ((Finset.univ.filter (Gᶜ.Adj v)).card - (t - 2)) := by
+    intro v
+    have hdeg := deg_add_deg_compl_eq G (Finset.mem_univ v)
+    rw [Finset.card_fin] at hdeg
+    exact six_le_min6_add_min6 hs2 ht2 hst hdeg
+  have hsum_lb : 6 * n ≤
+      (∑ v : Fin n, min 6 ((Finset.univ.filter (G.Adj v)).card - (s - 2))) +
+      (∑ v : Fin n, min 6 ((Finset.univ.filter (Gᶜ.Adj v)).card - (t - 2))) := by
+    rw [← Finset.sum_add_distrib]
+    calc 6 * n = ∑ _v : Fin n, 6 := by simp [mul_comm]
+      _ ≤ _ := Finset.sum_le_sum (fun v _ => hpt v)
   omega
+
 
 /- ============================================================================
    SECTION 6: Minimal-Counterexample Strong Induction (`main`)
